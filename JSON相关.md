@@ -1,3 +1,5 @@
+[官方解析xml，点我点我](http://hukai.me/android-training-course-in-chinese/connectivity/network-ops/xml.html)
+
 ### JSON是什么
 - JSON的全程是JavaScript Object Notation，也就是JavaScript 对象表示法
 - JSON是轻量级的文本数据交换格式，类似XML，但是比XML更小、更快，更易解析
