@@ -16,18 +16,21 @@
 
 
 ```
-db.execSQL("insert into book(name,price) values(?,?),new string[]{"zhangsan",18}");
+db.execSQL("insert into book(name,price) values(?,?)"
+            ,new string[]{"zhangsan",18}");
 ```
 ### 改
 
 ```
-db.execSQL("update Book set price = ? where name = ?",new String[]{"10","The Book Name"});
+db.execSQL("update Book set price = ? where name = ?"
+            ,new String[]{"10","The Book Name"});
 ```
 
 ### 删
 
 ```
-db.execSQL("delete from Book where pages > ?",new String[]{"100"});
+db.execSQL("delete from Book where pages > ?"
+            ,new String[]{"100"});
 ```
 
 ### 查
