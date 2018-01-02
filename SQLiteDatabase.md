@@ -1,17 +1,37 @@
+## SQLite
+
+安卓中通过SQLiteopenhelper()的getwritableDatabase或getreadableDatabase获取数据库
+
 `SQLiteDatabase db=new SQLiteopenhelper().getwritableDatabase;  `
 
 ### 建表
-`db.execSQL("create table book(" 
-          +"id integer primary key autoincreatment," 
-          + " author text," 
-          + "price real,"  
-          + "pages integer,"  
-          + "name text)";`
-### 增    
-  `db.execSQL("insert into book(name,price) values(?,?),new string[]{"zhangsan",18}");`
-### 改   
-  `db.execSQL("update Book set price = ? where name = ?",new String[]{"10","The Book Name"});  `
-### 删    
-  `db.execSQL("delete from Book where pages > ?",new String[]{"100"});  `
-### 查  
-  `db.execSQL("select * from Book",null); `
+
+    db.execSQL("create table book(" 
+              +"id integer primary key autoincreatment," 
+              + " author text," 
+              + "price real,"  
+              + "pages integer,"  
+              + "name text)";
+### 增
+
+
+```
+db.execSQL("insert into book(name,price) values(?,?),new string[]{"zhangsan",18}");
+```
+### 改
+
+```
+db.execSQL("update Book set price = ? where name = ?",new String[]{"10","The Book Name"});
+```
+
+### 删
+
+```
+db.execSQL("delete from Book where pages > ?",new String[]{"100"});
+```
+
+### 查
+
+```
+db.execSQL("select * from Book",null);
+```
