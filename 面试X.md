@@ -1,9 +1,21 @@
 ### 要求！！！！！！！！
 熟悉Java程序设计和Android应用层开发
 熟练使用 Android Studio、Eclipse开发工具
-熟悉Java内存模型和垃圾回收机制，git版本控制，Android四大组件、fragment和常用控件，异步消息处理，view绘制流程和自定义view绘制，事件分发机制，SQLite，性能优化（布局优化、bitmap优化、内存优化）
-了解基本数据结构和算法，设计模式，动画机制，Binder机制，Http，TCP/IP，socket，html+css，MVC/MVP系统架构
-使用过的开源库：gson，OkHttp，Glide
+1. 熟悉Java内存模型和垃圾回收机制git版本控制
+2. Android四大组件、fragment和常用控件
+3. 异步消息处理，view绘制流程和自定义view绘制，事件分发机制
+4. SQLite
+5. 性能优化（布局优化、bitmap优化、内存优化）
+6. 了解基本数据结构和算法
+7. 设计模式
+8. 动画机制
+9. Binder机制
+10. Http，TCP/IP，socket
+11. html+css
+12. MVC/MVP系统架构
+13. 使用过的开源库：gson，OkHttp，Glide
+
+[okhttp,retrofit,android-async-http,volley应该选择哪一个](https://www.jianshu.com/p/2fa728c8b366)
 
 #### recyclerview和listview的区别
 1、viewholder是否必须
@@ -14,6 +26,11 @@
 Debug通常称为调试版本，不能上架，debug.keystore在不同的机器上所生成的可能都不一样，软件不具备升级功能
 
 Release通常称为发布版本
+
+## 还没有看的知识点：
+- glide
+- 各种网络请求框架的对比
+- DiskLruCache怎样在sd卡中实现Lru缓存
 
 #### 新闻客户端
 
@@ -184,6 +201,33 @@ SwipeRefreshLayout.OnRefreshListener的onRefresh()中
 swipeRefreshLayout.setRefreshing(false);
 newAdapter.notifyDataSetChanged();
 ```
+
+#### 上拉加载
+```
+private RecyclerView.OnScrollListener mOnScrollListener = new RecyclerView.OnScrollListener() {
+
+        private int lastVisibleItem;
+
+        @Override
+        public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+            super.onScrolled(recyclerView, dx, dy);
+            lastVisibleItem = mLayoutManager.findLastVisibleItemPosition();
+        }
+
+        @Override
+        public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
+            super.onScrollStateChanged(recyclerView, newState);
+            if (newState == RecyclerView.SCROLL_STATE_IDLE
+                    && lastVisibleItem + 1 == mAdapter.getItemCount()
+                    && mAdapter.isShowFooter()) {
+                //加载更多
+                LogUtils.d(TAG, "loading more data");
+                mNewsPresenter.loadNews(mType, pageIndex + Urls.PAZE_SIZE);
+            }
+        }
+    };
+```
+
 
 [footer详解](https://juejin.im/post/58ef5588ac502e006c169a08)
 
