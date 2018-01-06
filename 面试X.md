@@ -25,9 +25,9 @@ Release通常称为发布版本
 
 #### 0、MVP架构
 
-View层视图层，持有presenter层的引用 Fragment
+View层视图层，包含界面相关功能，例如各种Activity，Fragment，View，Adapter等。持有presenter层的引用 Fragment
 
-Presenter层：逻辑控制层
+Presenter层：逻辑控制层 负责view和model的控制交互 接收view层的网络数据加载请求，分发给对应的model层处理、同时监听Model层的处理结果，将结果反馈给view层
 
 Model层：封装各种数据来源
 
