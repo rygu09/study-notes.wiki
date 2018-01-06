@@ -1,9 +1,11 @@
 ### 要求！！！！！！！！
 熟悉Java程序设计和Android应用层开发
 熟练使用 Android Studio、Eclipse开发工具
-1. 熟悉Java内存模型和垃圾回收机制git版本控制
+1. 熟悉Java内存模型和垃圾回收机制
+2. git版本控制
 2. Android四大组件、fragment和常用控件
-3. 异步消息处理，view绘制流程和自定义view绘制，事件分发机制
+3. 异步消息处理
+4. view绘制流程和自定义view绘制，事件分发机制
 4. SQLite
 5. 性能优化（布局优化、bitmap优化、内存优化）
 6. 了解基本数据结构和算法
@@ -29,8 +31,10 @@ Release通常称为发布版本
 
 ## 还没有看的知识点：
 - glide
+- [contentprovider](https://www.jianshu.com/p/f5ec75a9cfea)
 - 各种网络请求框架的对比
 - DiskLruCache怎样在sd卡中实现Lru缓存
+- [防止SQL注入](https://github.com/astaxie/build-web-application-with-golang/blob/master/zh/09.4.md)
 
 #### 新闻客户端
 
