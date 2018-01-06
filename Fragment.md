@@ -4,11 +4,14 @@
 
 [Android官方提供的支持不同屏幕大小的全部方法](http://blog.csdn.net/guolin_blog/article/details/8830286)
 
-使用size限定符 如 res/layout-large/main.xml
+### 屏幕不同大小
 
-使用Smallest-width  如 res/layout-sw600dp/main.xml
+#### 1、使用size限定符 如 res/layout-large/main.xml
+被定义为大屏的设备(比如7寸以上的平板)会自动加载此布局，而小屏设备会加载另一个默认的布局
 
-使用布局别名
+#### 2、使用Smallest-width  如 res/layout-sw600dp/main.xml
+
+#### 3、使用布局别名
 
 - res/layout/main.xml, single-pane布局
 - res/layout/main_twopanes.xml, two-pane布局
