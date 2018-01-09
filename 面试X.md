@@ -54,6 +54,30 @@ Model层：封装各种数据来源
 
 #### 1、Tablayout + Viewpager实现模块间切换；
 
+Viewpager在使用Fragment作为子视图时
+
+detach：
+
+对应执行的是Fragment生命周期中onPause()->onDestroyView()的方法，此时并没有执行onDestroy和onDetach方法。所以在恢复时只需要attach方法即可（可以在FragmentPagerAdapter的instantiateItem方法中看到调用，对应源码下面给出），attach方法对应的是执行Fragment生命周期中onCreateView()->onResume()。
+
+remove：
+
+比起detach，remove的做法很直接，它直接对应执行了Fragment生命周期中onPause()-onDetach()的方法，所以在恢复(这里需要重新add了)时，需要执行的是add方法（可以在FragmentPagerStateAdapter的instantiateItem方法中看到调用，对应源码下面给出），add方法对应执行了Fragment生命周期中onAttach()-onResume()的方法。
+
+![image](https://github.com/rygu09/image_cache/blob/master/3104089-957de696ccdcdbab.png)
+
+而三种Adapter的缓存策略则各有不同：
+
+- PagerAdapter：缓存三个，通过重写instantiateItem和destroyItem达到创建和销毁view的目的。
+- FragmentPagerAdapter：内部通过FragmentManager来持久化每一个Fragment，在destroyItem方法调用时只是detach对应的Fragment，并没有真正移除！
+- FragmentPagerStateAdapter：内部通过FragmentManager来管理每一个Fragment，在destroyItem方法 调用时移除对应的Fragment。
+
+所以，我们分情况使用这三个Adapter
+
+- PagerAdapter：当所要展示的视图比较简单时适用
+- FragmentPagerAdapter：当所要展示的视图是Fragment，并且数量比较少时适用
+- FragmentStatePagerAdapter：当所要展示的视图是Fragment，并且数量比较多时适用
+
 写一个MyPagerAdapter extends FragmentPagerAdapter
 
 在addFragment将fragment实例添加进 private List<Fragment> mFragments
@@ -67,6 +91,8 @@ mTablayout.setupWithViewPager(mViewPager);
 #### 2、OkHttp + Gson + Glide实现网络数据获取和解析
 
 因为会多次用到，封装了okhttp，对外提供get、post等方法
+
+[get、post区别](https://zhuanlan.zhihu.com/p/22536382)
 
 ```
 final Request request = new Request.Builder().url(url).build();
@@ -145,6 +171,12 @@ public static NewsDetailBean readJsonNewsDetailBeans(String res, String docId) {
 ```
 Fragment中用RecyclerView展示新闻列表
 NewsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
+
+**定义内部类继承自ViewHolder，视图复用**
+
+在onCreateViewHolder中inflate布局
+
+在onBindViewHolder中将视图和数据（新闻实体类）绑定
 
 新闻列表中图片的加载是在onBindViewHolder中，因为要在这个方法中setimageView
 
