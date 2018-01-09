@@ -1,5 +1,17 @@
 ### 打包签名
 
+![image](https://github.com/rygu09/image_cache/blob/master/android_build.png)
+
+### 打包
+
+#### R文件
+当 Android 应用程序被编译，会自动生成一个 R 类，其中包含了所有 res/ 目录下资源的 ID，如布局文件，资源文件，图片（values下所有文件）的ID等。在写java代码需要用这些资源的时候，你可以使用 R 类，通过子类+资源名或者直接使用资源 ID 来访问资源。
+
+R.java文件是活动的Java文件，如MainActivity.java的和资源如strings.xml之间的胶水。我们不要去修改R.java文件的内容。
+
+
+### 签名
+
 **APK程序的两种模式：　调试模式(debug mode)和发布模式(release mode)**
 
 
