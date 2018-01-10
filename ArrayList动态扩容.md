@@ -4,7 +4,7 @@
 
 ensureCapacityInternal函数
 
-
+add方法
 ```
 public boolean add(E e) {
         //确保内部容量(通过判断，如果够则不进行操作；容量不够就扩容来确保内部容量)
@@ -14,7 +14,7 @@ public boolean add(E e) {
     }
 ```
 
-
+ensureCapacityInternal方法
 
 ```
 private void ensureCapacityInternal(int minCapacity) {
