@@ -86,7 +86,7 @@ private static class SerialExecutor implements Executor {
 
 - 使用场景：在子线程中执行耗时的、可能有多个任务的操作
 
-[链接：HandlerThread 使用场景的例子和源码解析](http://note.youdao.com/)
+[链接：HandlerThread 使用场景的例子和源码解析](http://blog.csdn.net/u011240877/article/details/72905631)
 
 run() 方法
 ```
