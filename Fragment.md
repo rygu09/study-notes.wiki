@@ -1,3 +1,9 @@
+平板 |像素| 分辨率（ppi） |屏幕大小（英寸）
+---|---|---|---
+华为M3| 2560 x 1600| 359|8.4
+盖乐世Tab S3 | 2048 x 1536| 264|9.7
+new ipad | 2048 x 1536| 264|9.7
+
 [Android Fragment应用实战，使用碎片向ActivityGroup说再见](http://blog.csdn.net/guolin_blog/article/details/13171191)
 
 [Android手机平板两不误，使用Fragment实现兼容手机和平板的程序](http://blog.csdn.net/guolin_blog/article/details/8744943)
