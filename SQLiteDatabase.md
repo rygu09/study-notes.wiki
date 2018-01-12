@@ -37,5 +37,5 @@ db.execSQL("delete from Book where pages > ?"
 ### 查
 
 ```
-db.execSQL("select * from Book",null);
+db.rawQuery("select * from Book",null);
 ```
