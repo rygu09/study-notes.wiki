@@ -1,3 +1,4 @@
+[IBM 在 Android 中使用 SQLite 数据库管理工具](https://www.ibm.com/developerworks/cn/opensource/os-cn-sqlite/index.html)
 ## SQLite
 
 安卓中通过SQLiteopenhelper()的getwritableDatabase或getreadableDatabase获取数据库
