@@ -20,13 +20,11 @@ cmd右键以管理者身份启动
 ```
 //查看8080端口的占用情况
 netstat -aon|findstr "8080"
-
 ```
 
 ```
 //删除apache服务
 sc delete apache
-
 ```
 
 计算机管理-> 服务 中可以看到 apache ，右击可以启动
