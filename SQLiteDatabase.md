@@ -1,3 +1,7 @@
+![SQL操作](https://github.com/rygu09/image_cache/blob/master/3.png)
+
+![SQL操作](https://github.com/rygu09/image_cache/blob/master/4.png)
+
 [IBM 在 Android 中使用 SQLite 数据库管理工具](https://www.ibm.com/developerworks/cn/opensource/os-cn-sqlite/index.html)
 ## SQLite
 
