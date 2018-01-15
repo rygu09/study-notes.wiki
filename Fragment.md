@@ -1,3 +1,5 @@
+[Fragment和Activity通信](http://blog.csdn.net/u012702547/article/details/49786417)
+
 平板 |像素| 分辨率（ppi） |屏幕大小（英寸）
 ---|---|---|---
 华为M3| 2560 x 1600| 359|8.4
