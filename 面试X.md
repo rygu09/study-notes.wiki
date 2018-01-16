@@ -44,6 +44,22 @@ Release通常称为发布版本
 - SwipeRefreshLayout + RecyclerView + cardview 实现新闻列表展示和下拉刷新
 - OkHttp + Gson + Glide实现网络数据获取和解析
 
+SwipeBackLayout
+```
+mSwipeBackLayout = getSwipeBackLayout();
+        mSwipeBackLayout.setEdgeSize(ToolUtils.getWidthInPx(this));
+        mSwipeBackLayout.setEdgeTrackingEnabled(SwipeBackLayout.EDGE_LEFT);
+```
+htmltextview
+```
+<org.sufficientlysecure.htmltextview.HtmlTextView
+                android:id="@+id/htNewsContent"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="12dp"
+                android:textAppearance="@android:style/TextAppearance.Small" />
+```
+
 #### 0、MVP架构
 
 View层视图层，包含界面相关功能，例如各种Activity，Fragment，View，Adapter等。持有presenter层的引用 Fragment
