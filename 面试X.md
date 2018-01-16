@@ -267,8 +267,377 @@ private RecyclerView.OnScrollListener mOnScrollListener = new RecyclerView.OnScr
 
 [footer详解](https://juejin.im/post/58ef5588ac502e006c169a08)
 
+## FFTchart
 
-2017/01—2017/03    基于Android平台的声音信号采集软件的设计
-–	开发了一款用于实验室声音信号采集的软件，实现了信号的采集、在线处理和显示。
-–	负责FFT频谱模块的设计
-–	技术点：1、运用Android的AudioRecord类采集麦克风声音数据；2、通过FFT将时域信号数据转化为频域，信号值转化为dB分贝；3、运用自定义view绘制坐标、频谱数据值；4、通过seekbar滑动监听获取点击位置并显示该频率下的分贝数值
+1、运用Android的AudioRecord类采集麦克风声音数据
+
+2、通过FFT将时域信号数据转化为频域，信号值转化为dB分贝
+
+3、运用自定义view绘制坐标、频谱数据值
+
+4、通过seekbar滑动监听获取点击位置并显示该频率下的分贝数值、
+
+采样率44100Hz，采样点数4096
+
+那奎斯特采样定理：采样频率大于2倍的最高频率
+
+通过AudioRecord类获得麦克风采集的声音数据，pcm数据流，存入一个4096大小的数组，利用fft将时域信号数据转化为频域
+
+
+```
+while (thread != null) {
+                // Read a buffer of data
+                /**
+                 * 每次读1024个点
+                 */
+                size = audioRecord.read(data, 0, STEP);
+
+                // Stop the thread if no data or error state
+                if (size <= 0) {
+                    thread = null;
+                    break;
+                }
+```
+
+```
+//-90.3=20log(1/32768)
+  level_dB_fft[i] =10.0* Math.log10(( xa[i] /32768) *( xa[i] /32768))+90.3;
+```
+SeekBar.OnSeekBarChangeListener
+```
+public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
+          spectrum.index=i;
+    }
+```
+
+拿到当前的触点位置
+
+FFT的基本思想是把原始的N点序列，依次分解成一系列的短序列。充分利用DFT计算式中指数因子 所具有的对称性质和周期性质，进而求出这些短序列相应的DFT并进行适当组合，达到删除重复计算，减少乘法运算和简化结构的目的。
+
+new了一个Audio线程继承自Runnable，在线程中提供start，run，stop供主线程的Activity调用
+```
+protected void start() {
+            // Start the thread
+            thread = new Thread(this, "Audio");
+            thread.start();
+        }
+
+public void run() {
+            processAudio();
+        }
+
+protected void stop() {
+            // Stop and release the audio recorder
+            cleanUpAudioRecord();
+
+            Thread t = thread;
+            thread = null;
+
+            // Wait for the thread to exit
+            while (t != null && t.isAlive())
+                Thread.yield();
+        }
+        
+private void cleanUpAudioRecord() {
+            if (audioRecord != null &&
+                    audioRecord.getState() == AudioRecord.STATE_INITIALIZED) {
+
+                if (audioRecord.getRecordingState() ==
+                        AudioRecord.RECORDSTATE_RECORDING)
+                    audioRecord.stop();
+
+                audioRecord.release();
+            }
+        }
+
+```
+
+run方法中的processAudio
+```
+ protected void processAudio() {
+            // Assume the output sample will work on the input as
+            // there isn't an AudioRecord.getNativeInputSampleRate()
+            /*****  44100  *******/
+            sample =
+                    AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC);
+
+            // Get buffer size
+            int size =
+                    AudioRecord.getMinBufferSize(sample,
+                            AudioFormat.CHANNEL_IN_MONO,
+                            AudioFormat.ENCODING_PCM_16BIT);
+
+            // Create the AudioRecord object
+            audioRecord =
+                    new AudioRecord(input, sample,
+                            AudioFormat.CHANNEL_IN_MONO,
+                            AudioFormat.ENCODING_PCM_16BIT,
+                            size);
+
+            // Calculate fps
+            fps = (double) sample / SAMPLES;/*********  44100/4096 **********/
+
+            // Start recording
+            audioRecord.startRecording();
+
+            // Continue until the thread is stopped
+            while (thread != null) {
+                // Read a buffer of data
+                /**
+                 * 每次读1024个点
+                 */
+                size = audioRecord.read(data, 0, STEP);
+
+                // Stop the thread if no data or error state
+                if (size <= 0) {
+                    thread = null;
+                    break;
+                }
+/**
+ * 应该是为了更新数据,每次将buffer[]中的后SAMPLE-STEP移到开始,data[i]给后STEP个数据
+ */
+                // Move the main data buffer up
+                //将buffer中的从STEP开始的SAMPLES - STEP长度的数据拷贝
+                //拷贝位置是buffer中的0位开始
+                System.arraycopy(buffer, STEP, buffer, 0, SAMPLES - STEP);
+
+                //再将data[i]赋值给buffer中的SAMPLES - STEP以后的数据，长度为STEP
+                for (int i = 0; i < STEP; i++)
+                    buffer[(SAMPLES - STEP) + i] = data[i];
+
+                for (int i = 0; i < SAMPLES; i++)
+                    xr[i] = buffer[i];
+
+                //构造要fft的数组
+                Complex[] data_need_process=new Complex[4096];
+                for (int i = 0; i < data_need_process.length; i++) {
+                    data_need_process[i] = new Complex(xr[i], xi[i]);
+                }
+
+                //进行fft
+                //得到实部+虚部的数组
+                Complex[] Y = fft(data_need_process);
+
+                // Process FFT output
+                //将数组换算成dB
+                for (int i = 0; i < RANGE; i++) {
+                    xa[i] = Y[i].abs(); //取模
+                    xa[i] = xa[i]/(SAMPLES/2);//换算成实际幅值
+                    if(xa[i]<1)
+                        xa[i]=1;
+
+                    //-90.3=20log(1/32768)
+                    level_dB_fft[i] =10.0* Math.log10(( xa[i] /32768) *( xa[i] /32768))+90.3;
+
+                    if(level_dB_fft[i]<0)
+                        level_dB_fft[i]=0;
+                }
+
+                // Do a full process run every N
+                //每N个点计算一次
+                if (++counter % N != 0)
+                    continue;
+
+/**重绘  Update spectrum
+ * postInvalidate(); 与invalidate()方法区别就是，postInvalidate()方法可以在UI线程执行，也可以在工作线程执行
+   而invalidate()只能在UI线程操作。但是从重绘速率讲：invalidate()效率高。
+  */
+                spectrum.postInvalidate();
+
+                // Update frequency and dB every M
+                //每M个点重绘一次
+                if (counter % M != 0)
+                    continue;
+
+                // Level
+                double level = 0.0;
+/**
+ * 计算4096个点的平均dB值
+ */
+                //16bit采样 2的16次方/2=32768
+                for (int i = 0; i < SAMPLES; i++)
+                    level += ( buffer[i] / 32768.0) *
+                            ( buffer[i] / 32768.0);
+
+                level = level / SAMPLES;
+
+                double dB = Math.log10(level) * 10.0 + 90.3;
+/**
+ * 计算1024个点的平均dB值
+ */
+                double level2=0;
+                for (int i = 0; i < STEP; i++){
+
+                    level2 += ((double) data[i] / 32768.0) *
+                            ((double) data[i] / 32768.0);
+                }
+                level2 = level2 / STEP;
+                double dB2 = Math.log10(level2) * 10.0 + 90.3;
+
+                final String s1 = String.format(Locale.getDefault(),
+                            "%1.1fdB", dB);
+                final String s2 = String.format(Locale.getDefault(),
+                            "%1.1fdB", dB2);
+                tv_dB_1.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        tv_dB_1.setText("每4096个点取均值"+"  "+s1);
+                        tv_dB_2.setText("每1024个点取均值"+"  "+s2);
+                    }
+                });
+
+            }
+
+            // Stop and release the audio recorder
+            cleanUpAudioRecord();
+        }
+```
+
+spectrum
+```
+public class Spectrum extends View {
+    private int width;
+    private int height;
+
+    private Path path;
+    private Path fillPath;
+    private Paint paint;
+
+    private Bitmap graticule;
+
+    private float max;
+
+    protected MainActivity.Audio audio;
+
+    protected float index;
+
+    // Spectrum
+    public Spectrum(Context context, AttributeSet attrs) {
+        super(context, attrs);
+
+        // Create paths and paint
+        path = new Path();
+        fillPath = new Path();
+        paint = new Paint();
+    }
+
+    // On size changed
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+
+        // Get dimensions
+        width = w;
+        height = h;
+    }
+
+    // On draw
+    @Override
+    protected void onDraw(Canvas canvas) {
+        // Check for data
+        if ((audio == null) || (audio.level_dB_fft == null)) {
+            canvas.drawColor(Color.BLACK);
+            return;
+        }
+
+        // Calculate x scale
+        float xscale = (float) Math.log(audio.level_dB_fft.length) / width;
+        // Calculate the scaling
+        //canvas y坐标的最大值 大概取了下100
+        float yscale = (height / 100);
+
+        // Create graticule
+        if (graticule == null || graticule.getWidth() != width ||
+                graticule.getHeight() != height) {
+            // Create a bitmap for the graticule
+            graticule = Bitmap.createBitmap(width, height,
+                    Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(graticule);
+
+            // Black background
+            c.drawColor(Color.WHITE);
+
+            // Set up paint
+            paint.setStrokeWidth(2);
+            paint.setAntiAlias(true);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setColor(Color.argb(30,0,0,0));
+
+            //画背景竖线
+            float fa[] = {1};
+            float ma[] = {1, 10, 100, 1000, 10000};
+            for (float m : ma) {
+                for (float f : fa) {
+                    /**
+                     * x其实是 第几个点对应的 手机屏幕中的位置
+                     * 如Fn=(n-1)*Fs/N, Fn是实际频率点，
+                     * x=width* log(Fn/ (44100/4096) )/ log2048
+                     */
+                    float x = (float) Math.log((f * m) / audio.fps) / xscale;
+                    c.drawLine(x, 0, x, height, paint);
+                }
+            }
+
+            //画背景横线
+            for (int i = 0; i < height; i += MainActivity.SIZE * 5) {
+                c.drawLine(0, i, width, i, paint);
+            }
+        }
+        canvas.translate(0, height);
+        canvas.scale(1, -1);
+
+        // Draw the graticule
+        canvas.drawBitmap(graticule, 0, 0, null);
+
+//        // Rewind path
+//        // path.rewind():清除掉path里的线条和曲线，但是会保留内部的数据结构以便重用；
+//        path.rewind();
+//        path.moveTo(0, 0);
+/**
+ * ------------------      画数据       ---------------------------
+ */
+        double[] fn=new double[2048];
+        double[] x_fn=new double[2048];
+        paint.setColor(Color.RED);
+        paint.setStrokeWidth(3.5f);
+//        paint.setStyle(Paint.Style.FILL);
+        for(int i=0;i<2048;i++){
+            fn[i]=(i-1)*44100/4096;
+            x_fn[i]=Math.log(fn[i] / audio.fps) / xscale;
+            canvas.drawLine((float) x_fn[i], 0, (float) x_fn[i], (float) audio.level_dB_fft[i]*yscale, paint);
+        }
+
+        // Draw index
+        //就是seekbar滑动时在频谱canvas中滑动的竖线
+        if (index > 0 && index < width) {
+            // Blue index
+            paint.setColor(Color.argb(200,0,0,255));
+            paint.setStrokeWidth(1.8f);
+            float gap=6f;
+            canvas.drawLine(index-gap, 0, index-gap, height-10, paint);
+            canvas.drawLine(index+gap, 0, index+gap, height-10, paint);
+            canvas.drawLine(index-gap, height-10, index+gap, height-10, paint);
+
+//             Draw frequency value
+            canvas.scale(1, -1);
+            /**
+             * x=log(s/fps)/scale,反求s即是string s,s为频率
+             */
+            float frequency=(float) Math.pow(Math.E, index * xscale) * 44100 / 4096;
+            String s = String.format(Locale.getDefault(), "%1.1fHz",
+                    frequency);
+            paint.setStrokeWidth(2);
+            paint.setColor(Color.BLACK);
+            paint.setStyle(Paint.Style.FILL_AND_STROKE);
+            paint.setTextSize(height /16);
+            paint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText(s, index, -height / 2, paint);
+
+            int n=Math.round(frequency/(44100/4096)+1);
+
+            String s_value = String.format(Locale.getDefault(), "%1.1fdB",
+                    (float) audio.level_dB_fft[n]);
+            canvas.drawText(s_value, index, -height / 2 - height / 12, paint);
+
+        }
+```
