@@ -1,5 +1,5 @@
 [RecyclerView和ListView的缓存机制对比！！！
-](https://www.jianshu.com/p/ff201019355a)
+](https://zhuanlan.zhihu.com/p/23339185)
 
 #### 缓存不同
 
